@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dungeon Maker packs</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<style>
+:root { --deep: #0d1a12; --moss: #1d3325; --white: #f8f1dc; --soft: #c9c3aa; --gold: #f0c869; --ink: #2a1c06; --s: 8px }
+* { box-sizing: border-box }
+body { margin: 0; min-height: 100vh; background: var(--deep); color: var(--white); font: 17px/1.5 Candara, Optima, "Gill Sans", "Trebuchet MS", sans-serif }
+main { max-width: 1240px; margin: auto; padding: 55px 21px 89px }
+header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 21px; margin-bottom: 34px }
+h1 { margin: 0; font: 400 clamp(38px, 6vw, 68px)/1 "Palatino Linotype", Palatino, "Book Antiqua", serif }
+h2 { margin: 0; font: 400 34px/1.1 "Palatino Linotype", Palatino, serif; overflow-wrap: anywhere }
+nav { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 34px }
+button, .btn, input, select { font: inherit; color: var(--white); background: var(--moss); border: 0; border-radius: 4px; padding: 8px 16px; min-height: 44px }
+button, .btn, select { cursor: pointer }
+.btn { display: inline-flex; align-items: center; background: var(--gold); color: var(--ink); text-decoration: none }
+nav button[aria-pressed=true] { background: var(--white); color: var(--ink) }
+input { flex: 1 1 200px; min-width: 0 }
+input::placeholder { color: var(--soft) }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px }
+#wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 34px 21px; align-items: start }
+.card { display: block; width: 100%; padding: 0; background: none; text-align: left }
+.card img, .card svg, dialog .big { display: block; width: 100%; aspect-ratio: 1.618; object-fit: cover; background: var(--moss); border-radius: 4px }
+.card b { display: block; margin-top: 13px; font: 400 23px/1.2 "Palatino Linotype", Palatino, serif; overflow-wrap: anywhere }
+.facts { color: var(--soft); overflow-wrap: anywhere }
+dialog { width: min(980px, 94vw); max-height: 92vh; padding: 34px; border: 0; border-radius: 8px; background: var(--deep); color: var(--white); box-shadow: 0 0 0 2px var(--moss) }
+dialog::backdrop { background: #000a }
+dialog .row { display: grid; grid-template-columns: 1.618fr 1fr; gap: 34px }
+dialog .side { display: flex; flex-direction: column; align-items: start; gap: 13px }
+dialog p { margin: 0; white-space: pre-line; overflow-wrap: anywhere }
+.more { display: flex; gap: 8px; margin-top: 8px }
+.more button { flex: 0 1 25%; padding: 0; min-height: 0 }
+.more img { display: block; width: 100%; aspect-ratio: 1.618; object-fit: cover; border-radius: 4px }
+.end { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto }
+@media (max-width: 720px) { dialog { padding: 21px } dialog .row { grid-template-columns: 1fr } }
+</style>
+<main>
+  <header><h1>Dungeon Maker</h1><a class="btn" href="https://github.com/SlappySilver/dungeon-maker-packs/issues/new?template=pack.yml">Share a pack</a></header>
+  <nav id="bar"></nav>
+  <div id="wall"></div>
+  <p id="note" role="status"></p>
+</main>
+<dialog id="one" aria-labelledby="name"></dialog>
+<script>
+'use strict';
+// Names and texts come from strangers: they go on the page as text only.
+const $ = id => document.getElementById(id), mk = (tag, set = {}, ...kids) => { const e = Object.assign(document.createElement(tag), set); e.append(...kids); return e; };
+const KINDS = [['dungeon', 'Dungeons'], ['room', 'Rooms'], ['item', 'Items']];
+const SORTS = [['ts', 'Newest'], ['likes', 'Most liked'], ['downloads', 'Most downloaded']];
+const ZIP = 'https://github.com/SlappySilver/dungeon-maker-packs/releases/download/packs/';
+const many = (n, word) => `${n.toLocaleString('en')} ${word}${n === 1 ? '' : 's'}`;
+let packs = [], kind = 'dungeon', sort = 'ts';
+
+function plan(id) {   // no picture: a floor plan drawn from the pack's number
+  let s = id * 7919 + 17; const dice = n => (s = (s * 1103515245 + 12345) % 2147483648, Math.floor(s / 65536) % n);
+  const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg'); svg.setAttribute('aria-hidden', 'true');
+  const box = (x, y, w, h, fill) => { const r = document.createElementNS(NS, 'rect'); for (const [k, v] of Object.entries({ x, y, width: w, height: h, fill })) r.setAttribute(k, v); svg.append(r); };
+  let x = 81, y = 50; const rooms = [[x, y]];
+  for (let n = 0; n < 7; n++) {
+    const d = dice(4), a = x + [26, -26, 0, 0][d], b = y + [0, 0, 24, -24][d];
+    if (rooms.some(r => r[0] === a && r[1] === b) || a < 16 || a > 146 || b < 14 || b > 86) continue;
+    box(Math.min(x, a) - 2, Math.min(y, b) - 2, Math.abs(a - x) + 4, Math.abs(b - y) + 4, '#c9c3aa'); rooms.push([x = a, y = b]);
+  }
+  rooms.forEach(([a, b], n) => { const w = 12 + dice(3) * 3, h = 10 + dice(3) * 3; box(a - w / 2, b - h / 2, w, h, n === rooms.length - 1 ? '#f0c869' : '#f8f1dc'); });
+  const mid = n => { const v = rooms.map(r => r[n]); return (Math.min(...v) + Math.max(...v)) / 2; }; svg.setAttribute('viewBox', `${mid(0) - 81} ${mid(1) - 50} 162 100`);
+  return svg;
+}
+const cover = p => p.pictures.length ? mk('img', { src: p.pictures[0].replace('pics/', 'pics/530-90_'), alt: '', loading: 'lazy' }) : plan(p.id);
+const facts = p => mk('div', { className: 'facts', textContent: `by ${p.by}` });
+
+function open(p) {
+  const d = $('one'), left = mk('div');
+  if (p.pictures.length) {
+    const big = mk('img', { className: 'big', src: p.pictures[0], alt: '' }); left.append(big);
+    if (p.pictures.length > 1) left.append(mk('div', { className: 'more' }, ...p.pictures.map((u, n) => { const b = mk('button', { onclick: () => { big.src = u; } }, mk('img', { src: u.replace('pics/', 'pics/530-90_'), alt: '' })); b.ariaLabel = `Picture ${n + 1}`; return b; })));
+  } else { const s = plan(p.id); s.setAttribute('class', 'big'); left.append(s); }
+  d.replaceChildren(mk('div', { className: 'row' }, left, mk('div', { className: 'side' }, mk('h2', { id: 'name', textContent: p.name }), facts(p),
+    mk('div', { className: 'facts', textContent: `${many(p.likes, 'like')}, ${many(p.downloads, 'download')}` }), mk('p', { textContent: p.desc }),
+    mk('div', { className: 'end' }, mk('a', { className: 'btn', href: ZIP + p.file, textContent: 'Download' }), mk('a', { className: 'btn', style: 'background:var(--moss);color:var(--white)', href: p.url, textContent: 'Like' }), mk('button', { textContent: 'Close', onclick: () => d.close() })))));
+  d.showModal();
+}
+function draw() {
+  for (const b of $('bar').querySelectorAll('button')) b.ariaPressed = String(b.value === kind);
+  const words = $('find').value.toLowerCase().split(/\s+/);
+  const rows = packs.filter(p => p.kind.replace('one', '') === kind && words.every(w => `${p.name} ${p.by}`.toLowerCase().includes(w))).sort((a, b) => b[sort] - a[sort] || b.ts - a.ts);
+  $('wall').replaceChildren(...rows.map(p => mk('button', { className: 'card', onclick: () => open(p) }, cover(p), mk('b', { textContent: p.name }), facts(p))));
+  $('note').textContent = rows.length ? '' : $('find').value.trim() ? 'Nothing found.' : 'Nothing here yet.';
+}
+$('bar').append(...KINDS.map(([value, textContent]) => mk('button', { value, textContent, onclick: () => { kind = value; draw(); } })),
+  mk('input', { id: 'find', type: 'search', placeholder: 'Search', oninput: draw }), mk('select', { id: 'order', onchange: e => { sort = e.target.value; draw(); } }, ...SORTS.map(([value, textContent]) => mk('option', { value, textContent }))));
+$('find').ariaLabel = 'Search'; $('order').ariaLabel = 'Order';
+$('one').onclick = e => { if (e.target === $('one')) $('one').close(); };
+fetch('packs.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : Promise.reject()).then(j => { packs = j.packs; draw(); }, () => { $('note').textContent = 'The packs did not load. Reload the page.'; });
+</script>
+</html>

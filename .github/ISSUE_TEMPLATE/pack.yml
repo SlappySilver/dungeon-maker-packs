@@ -1,0 +1,16 @@
+name: Share a pack
+description: A dungeon, room or item made in the Dungeon Maker
+title: "New pack"
+body:
+  - type: textarea
+    id: pack
+    attributes:
+      label: Pack
+      description: Drop the .zip here. The name and description come from it. 25 MB at most.
+    validations:
+      required: true
+  - type: textarea
+    id: pictures
+    attributes:
+      label: Pictures
+      description: Drop up to five here. The first one is the cover.
