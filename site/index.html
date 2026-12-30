@@ -3,112 +3,28 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Dungeon Maker</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; font-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; font-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#8a5a2e">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%238c1d10' d='M12 2L17 10.660H7zM7 10.660L12 19.320H2zM17 10.660L22 19.320H12z'/%3E%3C/svg%3E">
 <style>
-/* The Dungeon Maker's own look: its paper (paper.jpg, our own picture), its ink border and the golden lines of its Play page.
-   --u is a hundredth of the height, less where the window is too narrow for the golden rectangle; --m measures the words; --f the border. */
+/* The title's middle is on the 38.2 line of the height, Coming soon on the 61.8 line, the way to the packs on the 76.4 line. */
 @font-face { font-family: Head; src: url(AlegreyaSC-Bold.woff2) format("woff2"); font-display: swap; }
-:root { --ink: #5b3216; --red: #8c1d10; --u: max(6px, min(1vh, 100vw / 161.8)); --f: var(--u); --m: max(5.6px, var(--u) * .809); }
+:root { --u: min(1vh, 100vw / 116); --f: max(3.4px, min(1vh, 100vw / 161.8)); }
 * { box-sizing: border-box; }
-html, body { height: 100%; margin: 0; overflow: hidden; }
-body { background: #dcbb82 url(paper.jpg) center / 100% 100% no-repeat; color: var(--ink); font: 700 calc(var(--m) * 2.6)/1.15 Head, "Palatino Linotype", Palatino, serif; font-variant-numeric: lining-nums; word-spacing: .08em; }
-#rim { position: fixed; inset: calc(var(--f) * 3.44); z-index: 3; pointer-events: none; border: calc(var(--f) * 14.6) solid transparent; }
-main { position: fixed; inset: calc(var(--f) * 5.9); display: flex; flex-direction: column; }
-button, .link, .do { padding: 0; border: 0; background: none; color: inherit; font: inherit; word-spacing: inherit; text-align: left; text-decoration: none; cursor: pointer; }
-:focus-visible { outline: calc(var(--u) * .28) solid var(--red); outline-offset: calc(var(--u) * .6); border-radius: calc(var(--u) * 1.46); }
-svg { width: .82em; height: .82em; vertical-align: -.06em; margin-right: .25em; }
-[hidden] { display: none !important; }
-
-header { flex: none; display: grid; grid-template-columns: 1fr calc(var(--u) * 61.8) 1fr; align-items: center; margin: calc(var(--u) * 3.7) calc(var(--u) * 5.9) 0; }
-header h1, header .link { margin: 0; justify-self: start; font-size: calc(var(--u) * 3.1); font-weight: 700; line-height: 1; white-space: nowrap; transition: color .24s; }
-header > .link:last-child { justify-self: end; } .link:hover { color: var(--red); }
-.find { position: relative; }
-.find svg { position: absolute; left: calc(var(--u) * 2); top: calc(var(--u) * 1.35); width: calc(var(--u) * 2.3); height: calc(var(--u) * 2.3); margin: 0; pointer-events: none; }
-.find input { display: block; width: 100%; height: calc(var(--u) * 5); padding: 0 calc(var(--u) * 2) 0 calc(var(--u) * 5.3); border: calc(var(--u) * .28) solid var(--ink); border-radius: calc(var(--u) * 2.5); outline: 0; background: #fff3cf70; color: inherit; font: inherit; font-size: calc(var(--u) * 2.4); transition: border-color .24s, background .24s; }
-.find input::placeholder { color: inherit; opacity: .72; }
-.find input:is(:hover, :focus) { border-color: var(--red); } .find input:focus { background: #fff3cfb0; }
-.find input::-webkit-search-cancel-button { appearance: none; width: calc(var(--u) * 2); height: calc(var(--u) * 2); background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235b3216' stroke-width='2.6' stroke-linecap='round'%3E%3Cpath d='M5 5l14 14M19 5L5 19'/%3E%3C/svg%3E") center / contain no-repeat; cursor: pointer; }
-
-#bar { flex: none; display: flex; justify-content: space-between; gap: calc(var(--u) * 3.09); width: calc(var(--u) * 100); margin: calc(var(--u) * 6.9) auto 0; font-size: calc(var(--u) * 2.1); line-height: 1; white-space: nowrap; }
-#bar div { display: flex; gap: calc(var(--u) * 1.9); }
-#bar button { position: relative; padding: calc(var(--u) * .8) 0; transition: color .24s; }
-#bar button::after { content: ''; position: absolute; left: 0; right: 0; bottom: calc(var(--u) * -.2); height: calc(var(--u) * .28); background: var(--red); scale: 0 1; transition: scale .3s cubic-bezier(.4, 0, .15, 1); }
-#bar button:is(:hover, [aria-pressed=true]) { color: var(--red); } #bar [aria-pressed=true]::after { scale: 1; }
-
-.scroll { flex: 1; min-height: 0; margin: 0 calc(var(--u) * 5) calc(var(--u) * 3.4); overflow: hidden auto; scrollbar-gutter: stable both-edges; scrollbar-width: thin; scrollbar-color: #5b321690 transparent; outline: 0;
-  -webkit-mask: linear-gradient(#0000, #000 calc(var(--u) * 2.4), #000 calc(100% - var(--u) * 1.6), #0000); mask: linear-gradient(#0000, #000 calc(var(--u) * 2.4), #000 calc(100% - var(--u) * 1.6), #0000); }
-.fade { animation: in .24s both; } .out { opacity: 0; transition: opacity .2s; pointer-events: none; }
-@keyframes in { from { opacity: 0; } }
-#wall { width: calc(var(--u) * 100); margin: 0 auto; padding: calc(var(--u) * 3) 0 calc(var(--u) * 6.18); }
-#top, #rest { display: grid; align-items: start; column-gap: calc(var(--u) * 3.6); }
-#top { grid-template-columns: calc(var(--u) * 68.2) calc(var(--u) * 28.2); row-gap: calc(var(--u) * 3.09); } #rest { grid-template-columns: repeat(4, calc(var(--u) * 22.3)); row-gap: calc(var(--u) * 4.5); }
-#line { display: flex; align-items: center; gap: calc(var(--u) * 1.6); margin: calc(var(--u) * 3.09) 0; } #line::before, #line::after { content: ''; flex: 1; height: calc(var(--u) * .2); background: var(--ink); } #line svg { width: calc(var(--u) * 2.6); height: calc(var(--u) * 2.6); margin: 0; }
-.card { display: block; min-width: 0; color: inherit; text-decoration: none; transition: color .24s; scroll-margin: calc(var(--m) * 4.5); }
-.pic { display: block; aspect-ratio: 1.618; overflow: hidden; border: calc(var(--m) * .28) solid var(--ink); background: #5b321626; transition: border-color .24s, box-shadow .3s; }
-.pic :is(img, svg) { display: block; width: 100%; height: 100%; margin: 0; object-fit: cover; transition: opacity .24s, filter .24s, scale .6s cubic-bezier(.2, .7, .2, 1); }
-.pic img { opacity: 0; filter: sepia(.2) saturate(.92); } .pic img.there { opacity: 1; }
-.card b { display: block; margin-top: calc(var(--m) * 1.2); padding-bottom: .1em; font-size: calc(var(--m) * 3); line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#rest .card b { font-size: calc(var(--m) * 2.6); }
-.facts { display: flex; gap: calc(var(--m) * 1.9); margin-top: calc(var(--m) * .3); font-size: calc(var(--m) * 2.25); opacity: .86; white-space: nowrap; }
-.facts span:first-child { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.card:is(:hover, :focus-visible) { color: var(--red); } .card:is(:hover, :focus-visible) .pic { border-color: var(--red); box-shadow: 0 calc(var(--m) * .8) calc(var(--m) * 2.4) #2a120690; } .card:is(:hover, :focus-visible) .pic :is(img, svg) { filter: none; scale: 1.05; }
-.card:focus-visible { border-radius: 0; }
-#top.lone { grid-template-columns: min(100%, var(--u) * 61.8); justify-content: center; }   /* the only pack there is */
-#top .card:first-child { grid-row: span 2; } #top .card:nth-child(3) { align-self: end; }
-#top .card:first-child b { margin-top: calc(var(--m) * 1.4); font-size: calc(var(--m) * 4.7); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; white-space: normal; } #top .card:first-child .facts { margin-top: calc(var(--m) * .1); font-size: calc(var(--m) * 2.9); }
-#note { position: fixed; left: 0; right: 0; top: 58%; text-align: center; font-size: calc(var(--m) * 4.7); } #note .do { margin: calc(var(--m) * 3.8) auto 0; }
-
-.thing { width: calc(var(--m) * 123.6); max-width: calc(100% - var(--u) * 6); margin: 0 auto; padding: calc(var(--m) * 3.8) 0 calc(var(--m) * 7.6); display: grid; grid-template-columns: 1.789fr 1fr; gap: calc(var(--m) * 4.5); align-items: start; }
-#one { margin-top: calc(var(--u) * 5.2); } .thing > div { min-width: 0; } .thing .pic img { filter: none; }
-.big { position: relative; } .big > * { position: absolute; inset: 0; }
-.thing h2 { margin: calc(var(--m) * -.6) 0 0; color: var(--red); font-size: calc(var(--m) * 5.5); line-height: 1.08; overflow-wrap: anywhere; text-wrap: balance; outline: 0; }
-.thing .facts { flex-wrap: wrap; margin-top: calc(var(--m) * 1.9); font-size: calc(var(--m) * 2.9); } .thing .facts span:first-child { flex: 1 0 100%; }
-.do { display: block; width: max-content; min-width: calc(var(--m) * 26.4); margin-top: calc(var(--m) * 3.8); padding: calc(var(--m) * 1.6) calc(var(--m) * 3.8); border-radius: calc(var(--m) * 1.46); background: var(--red); color: #fbecc4; font-size: calc(var(--m) * 3.9); line-height: 1.2; text-align: center; transition: background .24s, scale .3s ease-out; }
-.do:is(:hover, :focus-visible) { background: #a82413; scale: 1.04; }
-.like { display: inline-block; margin-top: calc(var(--m) * 2.4); padding: calc(var(--m) * .6) 0; font-size: calc(var(--m) * 3); transition: color .24s; }
-.code { margin: calc(var(--m) * 1.6) 0 0; font-size: calc(var(--m) * 2.3); opacity: .86; }
-.words { margin: calc(var(--m) * 1.9) 0 0; line-height: 1.38; white-space: pre-line; overflow-wrap: anywhere; }
-.more { display: grid; grid-template-columns: repeat(5, 1fr); gap: calc(var(--m) * 1.9); margin-top: calc(var(--m) * 1.9); } .more button:is(:hover, :focus-visible, [aria-pressed=true]) .pic { border-color: var(--red); } .more button:focus-visible { border-radius: 0; }
-
-/* a phone, or a window as small as one: everything scrolls together, one column or as many as fit */
-@media (max-width: 960px), (max-height: 520px) {
-  :root { --u: 6.4px; --f: 3.4px; --m: 6.4px; }
-  main { display: block; overflow: hidden auto; padding: 0 14px 64px; scrollbar-width: none; -webkit-mask: linear-gradient(#0000 14px, #000 34px, #000 calc(100% - 44px), #0000 calc(100% - 24px)); mask: linear-gradient(#0000 14px, #000 34px, #000 calc(100% - 44px), #0000 calc(100% - 24px)); }
-  header { grid-template-columns: 1fr auto; row-gap: 20px; margin: 46px 18px 0; } header .find { order: 3; grid-column: 1 / -1; margin: 0 -18px; } header :is(h1, .link) { padding: 12px 0; margin: -12px 0; }
-  .find input { height: 44px; border-radius: 22px; } .find svg { top: 14px; }
-  #bar { width: auto; margin-top: 16px; flex-wrap: wrap; gap: 4px 34px; font-size: 16px; } #bar div { flex-wrap: wrap; gap: 0 20px; } #bar button { padding: 13px 0 10px; } #bar button::after { bottom: 5px; }
-  .scroll { margin: 0; overflow: visible; -webkit-mask: none; mask: none; }
-  #wall { width: auto; padding: 18px 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 26px 20px; } #top, #rest { display: contents; } #line { display: none; }
-  #top .card:first-child { grid-row: auto; } #top .card:nth-child(3) { align-self: start; } #wall .card b, #top .card:first-child b { display: block; margin-top: 8px; font-size: 21px; white-space: nowrap; } #wall .card .facts, #top .card:first-child .facts { margin-top: 2px; font-size: 16px; }
-  #one { margin-top: 22px; } .thing { width: auto; max-width: none; padding: 0; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 24px; } #note { position: static; padding: 60px 0; font-size: 26px; }
-}
-@media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition-duration: .01s !important; } .card .pic :is(img, svg), .do { scale: none !important; } }
+body { height: 100vh; height: 100dvh; margin: 0; overflow: hidden; background: #dcbb82 url(paper.jpg) center / 100% 100% no-repeat; color: #5b3216; font: 700 1em/1 Head, "Palatino Linotype", Palatino, serif; text-align: center; white-space: nowrap; }
+#rim { position: fixed; inset: calc(var(--f) * 3.44); border: calc(var(--f) * 14.6) solid transparent; }
+h1, p, a { position: absolute; left: 0; right: 0; margin: 0; translate: 0 -50%; }
+h1 { top: 38.2%; font-size: calc(var(--u) * 11.8); } p { top: 61.8%; color: #8c1d10; font-size: calc(var(--u) * 7.3); }
+a { top: 76.4%; width: max-content; margin: auto; padding: .5em; color: inherit; font-size: max(20px, var(--u) * 4.5); text-decoration: none; transition: color .24s; } a:hover { color: #8c1d10; }
+a:focus-visible { outline: 2px solid #8c1d10; border-radius: .4em; }
 </style>
-<main>
-  <header>
-    <h1 id="home">Dungeon Maker</h1><button id="back" class="link" hidden>Back</button>
-    <label class="find"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M10 3a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM15.200 15.200L21 21"/></svg><input id="find" type="search" placeholder="Search" aria-label="Search" maxlength="100" spellcheck="false" autocomplete="off"></label>
-    <a id="share" class="link" hidden href="https://github.com/SlappySilver/dungeon-maker-packs/issues/new?template=pack.yml">Share</a><!-- hidden until packs from others are taken -->
-  </header>
-  <nav id="bar"></nav>
-  <section id="list" class="scroll" tabindex="-1"><div id="wall"><div id="top"></div><div id="line"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 2L17 10.660H7zM7 10.660L12 19.320H2zM17 10.660L22 19.320H12z"/></svg></div><div id="rest"></div></div></section>
-  <section id="one" class="scroll" hidden></section>
-  <div id="note" role="status"></div>
-</main>
 <div id="rim"></div>
+<h1>Dungeon Maker</h1>
+<p>Coming soon</p>
+<a href="packs.html">Packs</a>
 <script>
 'use strict';
-// Names and texts come from strangers: they go on the page as text only.
-const $ = id => document.getElementById(id), mk = (tag, set = {}, ...kids) => { const e = Object.assign(document.createElement(tag), set); e.append(...kids); return e; }, wait = ms => new Promise(r => setTimeout(r, ms));
-const KINDS = [['dungeon', 'Dungeons', 'dungeons'], ['room', 'Room Packs', 'room packs'], ['item', 'Item Packs', 'item packs'], ['oneroom', 'Rooms', 'rooms'], ['oneitem', 'Items', 'items']];
-const SORTS = [['ts', 'Newest'], ['likes', 'Most Liked'], ['downloads', 'Most Downloaded']];
-const ZIP = 'https://github.com/SlappySilver/dungeon-maker-packs/releases/download/packs/', PART = 31;   // (31: the three featured ones and seven rows of four)
-const HEART = ['M12 21C5 15.500 2 12 2 8.200 2 5 4.400 3 7 3c2.100 0 3.900 1.100 5 3 1.100-1.900 2.900-3 5-3 2.600 0 5 2 5 5.200 0 3.800-3 7.300-10 12.800z', { fill: 'currentColor' }];
-const DOWN = ['M12 3v12M6.500 10L12 15.500 17.500 10M4 20.500h16', { fill: 'none', stroke: 'currentColor', 'stroke-width': 2.4, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }];
-let packs = [], kind = 'dungeon', sort = 'ts', state = 'Loading…', part = PART, opened = null, from = null, inside = false, at = 0, turn = 0;
-
+const $ = id => document.getElementById(id);
 { // the border of the app (its look_sheet.js): one corner, turned over for the other three
   const c = 'M100 13H66C46 13 41 29 51 34C59 38 66 29 59 25', leaf = 'M66 13C60 21 72 25 80 21C74 20 72 16 73 13Z', use = (id, rest) => `<use href="#${id}" ${rest}/>`;
   const rim = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" width="1200" height="1200"><defs><g id="a"><path d="${c}" fill="none" stroke-width="1.1"/><path d="${leaf}" stroke="none"/></g><g id="c"><path d="M100 4H30C30 18 18 30 4 30V100" fill="none" stroke-width="2.1"/>${use('a', '')}${use('a', 'transform="matrix(0 1 1 0 0 0)"')}</g><path id="t" d="M13 5L17.600 13H8.400ZM8.400 13L13 21H3.800ZM17.600 13L22.200 21H13Z" stroke="none"/></defs>`
@@ -116,82 +32,5 @@ let packs = [], kind = 'dungeon', sort = 'ts', state = 'Loading…', part = PART
     + `<path d="M99 4H201M99 296H201M4 99V201M296 99V201" stroke-width="2.1"/><path d="M99 13H201M99 287H201M13 99V201M287 99V201" stroke-width="1.1"/></g></svg>`;
   $('rim').style.borderImage = `url("data:image/svg+xml,${encodeURIComponent(rim)}") 400 / 1 stretch`;
 }
-function svg(box, ...parts) {   // parts: [tag, attributes]
-  const NS = 'http://www.w3.org/2000/svg', e = document.createElementNS(NS, 'svg'), put = (x, set) => { for (const [k, v] of Object.entries(set)) x.setAttribute(k, v); return x; };
-  e.append(...parts.map(([tag, set]) => put(document.createElementNS(NS, tag), set))); return put(e, { viewBox: box, 'aria-hidden': 'true' });
-}
-const icon = ([d, set]) => svg('0 0 24 24', ['path', { d, ...set }]), few = n => Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(n);
-function plan(id) {   // no picture: a floor plan in ink, drawn from the pack's number
-  let s = id * 7919 + 17; const dice = n => (s = (s * 1103515245 + 12345) % 2147483648, Math.floor(s / 65536) % n);
-  let x = 81, y = 50; const rooms = [[x, y]], halls = [], rect = (x, y, width, height, fill) => ['rect', { x, y, width, height, fill, stroke: '#5b3216', 'stroke-width': 1 }];
-  for (let n = 0; n < 7; n++) {
-    const d = dice(4), a = x + [26, -26, 0, 0][d], b = y + [0, 0, 24, -24][d];
-    if (rooms.some(r => r[0] === a && r[1] === b) || a < 16 || a > 146 || b < 14 || b > 86) continue;
-    halls.push(rect(Math.min(x, a) - 2, Math.min(y, b) - 2, Math.abs(a - x) + 4, Math.abs(b - y) + 4, '#e9cf97')); rooms.push([x = a, y = b]);
-  }
-  const mid = n => { const v = rooms.map(r => r[n]); return (Math.min(...v) + Math.max(...v)) / 2; };
-  return svg(`${mid(0) - 81} ${mid(1) - 50} 162 100`, ...halls, ...rooms.map(([a, b], n) => { const w = 12 + dice(3) * 3, h = 10 + dice(3) * 3; return rect(a - w / 2, b - h / 2, w, h, n === rooms.length - 1 ? '#8c1d10' : '#f6e3b4'); }));
-}
-const small = u => u.replace('pics/', 'pics/530-90_');
-function img(src, other) {   // fades in once it is there; without a small picture its full one
-  const i = mk('img', { alt: '', decoding: 'async', draggable: false }); i.onload = () => i.classList.add('there'); i.onerror = () => { i.onerror = null; if (other) i.src = other; }; i.src = src; return i;
-}
-const counted = p => p.url.includes('/issues/');   // (likes and downloads are counted by market.py, for packs with a page of their own there)
-const facts = p => mk('div', { className: 'facts' }, mk('span', { textContent: `by ${p.by}` }), ...(counted(p) ? [mk('span', { ariaLabel: `${p.likes} likes` }, icon(HEART), few(p.likes)), mk('span', { ariaLabel: `${p.downloads} downloads` }, icon(DOWN), few(p.downloads))] : []));
-const card = (p, large) => mk('a', { className: 'card fade', href: '#' + p.id }, mk('span', { className: 'pic' }, p.pictures.length ? img(large ? p.pictures[0] : small(p.pictures[0]), p.pictures[0]) : plan(p.id)), mk('b', { textContent: p.name }), facts(p));
-
-const found = () => { const words = $('find').value.toLowerCase().split(/\s+/); return packs.filter(p => p.kind === kind && words.every(w => `${p.name} ${p.by}`.toLowerCase().includes(w))).sort((a, b) => b[sort] - a[sort] || b.ts - a.ts); };
-function draw() {
-  const list = found(), asked = $('find').value.trim(), lone = packs.length === 1, split = lone ? 1 : asked || list.length < 3 ? 0 : 3;   // (the first three are the featured ones, but not of what was searched)
-  $('top').replaceChildren(...list.slice(0, split).map((p, n) => card(p, !n))); $('rest').replaceChildren(...list.slice(split, part).map(p => card(p)));
-  $('top').classList.toggle('lone', lone); $('line').hidden = !split || list.length <= split; $('top').hidden = !split;
-  for (const b of $('bar').querySelectorAll('button')) b.ariaPressed = String(b.value === kind || b.value === sort);
-  $('note').replaceChildren(state || (list.length ? '' : asked ? 'Nothing found' : `No ${KINDS.find(k => k[0] === kind)[2]} yet`), ...(state && state !== 'Loading…' ? [mk('button', { className: 'do', textContent: 'Try Again', onclick: load })] : []));
-  $('note').hidden = !!opened || !$('note').textContent;
-}
-const scrollers = () => [$('list'), document.querySelector('main')];   // (the second on a phone)
-const again = () => { part = PART; draw(); for (const s of scrollers()) s.scrollTop = 0; };
-
-// One pack on its own page. Its address is #<number>, so that it can be linked and the browser's Back leaves it.
-async function route() {
-  const p = packs.find(p => '#' + p.id === location.hash) || null, mine = ++turn; if (p === opened) return;
-  const old = opened ? $('one') : $('list'); if (!opened) { at = Math.max(...scrollers().map(s => s.scrollTop)); from = document.activeElement?.closest?.('.card')?.hash; }
-  opened = p; old.classList.add('out'); $('note').hidden = true; await wait(200); if (mine !== turn) return;
-  if (p) $('one').replaceChildren(page(p));
-  for (const [e, on] of [[$('list'), !p], [$('bar'), !p], [$('home'), !p], [$('one'), p], [$('back'), p]]) { e.hidden = !on; e.classList.remove('out'); e.classList.toggle('fade', !!on); }
-  document.title = p ? `${p.name} - Dungeon Maker` : 'Dungeon Maker';
-  if (!p) draw(); for (const s of [...scrollers(), $('one')]) s.scrollTop = p ? 0 : at;
-  if (p) $('one').querySelector('h2').focus({ preventScroll: true }); else if (from) document.querySelector(`.card[href="${from}"]`)?.focus({ preventScroll: true });
-}
-function leave() { if (inside) history.back(); else { history.replaceState(null, '', location.pathname); route(); } inside = false; }
-function page(p) {
-  const big = mk('div', { className: 'pic big' }, p.pictures.length ? img(p.pictures[0]) : plan(p.id)), left = mk('div', {}, big);
-  if (p.pictures.length > 1) left.append(mk('div', { className: 'more' }, ...p.pictures.map((u, n) => {
-    const b = mk('button', { ariaLabel: `Picture ${n + 1}`, ariaPressed: String(!n) }, mk('span', { className: 'pic' }, img(small(u), u)));
-    b.onclick = () => {   // the next picture comes over the one before, once it is there; the last one asked for stays
-      for (const o of left.querySelectorAll('.more button')) o.ariaPressed = String(o === b);
-      const next = big.next = img(u); next.addEventListener('load', async () => { if (big.next !== next) return; const was = [...big.children]; big.append(next); next.classList.remove('there'); next.offsetWidth; next.classList.add('there'); await wait(260); for (const i of was) i.remove(); });
-    }; return b;
-  })));
-  return mk('div', { className: 'thing' }, left, mk('div', {}, mk('h2', { textContent: p.name, tabIndex: -1 }), facts(p), mk('a', { className: 'do', href: ZIP + p.file, textContent: 'Download' }),
-    ...(p.kind.endsWith('item') ? [mk('p', { className: 'code', textContent: 'Can contain code.' })] : []), ...(counted(p) ? [mk('a', { className: 'link like', href: p.url }, icon(HEART), 'Like')] : []), mk('p', { className: 'words', textContent: p.desc })));
-}
-async function load() {
-  state = 'Loading…'; draw();
-  try { const r = await fetch('packs.json', { cache: 'no-cache' }); if (!r.ok) throw 0; packs = (await r.json()).packs; state = ''; } catch { state = 'The packs did not load'; }
-  const here = KINDS.filter(([k]) => packs.some(p => p.kind === k)).map(([k]) => k), [kinds, sorts] = $('bar').children;   // (only what there is: no empty kinds, nothing to sort or search in one pack)
-  kind = packs.find(p => '#' + p.id === location.hash)?.kind || (here.includes(kind) ? kind : here[0]) || kind;
-  for (const b of kinds.children) b.hidden = !here.includes(b.value);
-  kinds.hidden = here.length < 2; sorts.hidden = document.querySelector('.find').hidden = packs.length < 2; draw(); route();
-}
-const row = (rows, set) => mk('div', {}, ...rows.map(([value, textContent]) => mk('button', { value, textContent, onclick: async () => { if (opened) return; set(value); const mine = ++turn; $('list').classList.add('out'); for (const b of $('bar').querySelectorAll('button')) b.ariaPressed = String(b.value === kind || b.value === sort); await wait(200); if (mine !== turn) return; $('list').classList.remove('out'); again(); } })));
-$('bar').append(row(KINDS, v => { kind = v; }), row(SORTS, v => { sort = v; }));
-$('find').oninput = () => { if (opened) { leave(); at = 0; from = null; } again(); };   // (the results from their top, and the keys stay in the box)
-$('back').onclick = leave;
-$('wall').onclick = e => { if (e.target.closest('.card')) inside = true; };
-addEventListener('hashchange', route);
-addEventListener('keydown', e => { if (e.key === 'Escape' && opened) leave(); });
-for (const s of scrollers()) s.onscroll = () => { if (!opened && s.scrollTop + s.clientHeight * 2 > s.scrollHeight && part < found().length) { const n = part; part += 28; $('rest').append(...found().slice(n, part).map(p => card(p))); } };
-load();
 </script>
 </html>
