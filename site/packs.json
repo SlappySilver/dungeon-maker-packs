@@ -1,3 +1,27 @@
 {
- "packs": []
+ "packs": [
+  {
+   "id": 1,
+   "kind": "item",
+   "name": "Item Pack One",
+   "by": "SlappySilver",
+   "desc": "New swords, sword beams and the Mirror Shield.",
+   "pictures": [
+    "pics/1-28edbf819a1c.jpg",
+    "pics/1-11f7dff29598.jpg",
+    "pics/1-cf0ca3ef0e49.jpg",
+    "pics/1-078411deaef0.jpg",
+    "pics/1-1db10672ef6a.jpg"
+   ],
+   "ts": 1798632660,
+   "day": "2026-12-30",
+   "file": "1-7c27a1a83575.zip",
+   "size": 13333072,
+   "sha256": "7c27a1a835753118c0c1e53e565bfa05aed8c1138dd5ebf35cfd6dd19f44709a",
+   "url": "https://github.com/SlappySilver/dungeon-maker-packs/issues/1",
+   "likes": 0,
+   "downloads": 0,
+   "earlier": 0
+  }
+ ]
 }
