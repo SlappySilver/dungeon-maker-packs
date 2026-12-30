@@ -1,0 +1,18 @@
+# Likes and downloads, every three hours. Its own file: GitHub switches a file with a timer off after 60 quiet days, and packs.yml has to stay on.
+name: Refresh
+on:
+  schedule:
+    - cron: "23 */3 * * *"
+
+permissions:
+  actions: write
+
+jobs:
+  start:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: gh workflow run packs.yml --ref main || echo "::warning::The Packs workflow could not be started. Is it switched off?"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
